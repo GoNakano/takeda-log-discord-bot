@@ -2,9 +2,23 @@
 
 [![Tests](https://github.com/GoNakano/takeda-log-discord-bot/actions/workflows/test.yml/badge.svg)](https://github.com/GoNakano/takeda-log-discord-bot/actions/workflows/test.yml)
 
-アルバイト先の塾で使われている、入退室記録を確認するDiscord Botです。Discordで生徒名を入力し、候補から生徒を選ぶと、直近1週間の入退室時刻と滞在時間が表示されます。記録は、塾の入退室管理システム「Takeda-Log」の管理画面からCSVで取得しています。
+アルバイト先の塾で使われている、入退室記録を確認するDiscord Botです。生徒の名前を入れると、直近1週間の入退室時刻と滞在時間が表示されます。
 
-2026年7月29日から塾のDiscordサーバーで稼働しています。2026年12月時点で、塾の講師全員が使っており、Botは毎日使われています。前身は、入退室管理システムのAPIを使っていた [nyutai-discord-bot](https://github.com/GoNakano/nyutai-discord-bot) です。システムが変わってAPIが使えなくなったため、CSVを取得する方式に作り直しました。
+<img src="docs/log-sample.png" alt="Botの表示の見本。生徒の名前の下に、直近1週間の合計滞在時間と、日ごとの滞在時間、入室と退室の時刻が並ぶ" width="560">
+
+表示の見本です。生徒の名前と時刻は架空のものです。
+
+| | |
+|---|---|
+| 目的 | 専用の管理画面を開かずに、講師がふだん使うDiscordで入退室記録を調べられるようにする |
+| 利用 | 2026年7月29日から稼働。2026年12月時点で、塾の講師全員が使い、毎日使われている |
+| 自分の担当 | 必要な機能と方針の決定、サーバーの用意と運用、不具合の切り分け |
+| AIの担当 | 設計、実装、テスト（Claude Code・Codex） |
+| 技術 | Python、discord.py、Playwright、Oracle Cloud、systemd、pytest、GitHub Actions |
+
+紹介ページ：[gonakano.com/projects/takeda-log-bot](https://gonakano.com/projects/takeda-log-bot/)
+
+記録は、塾の入退室管理システム「Takeda-Log」の管理画面からCSVで取得しています。前身は、入退室管理システムのAPIを使っていた [nyutai-discord-bot](https://github.com/GoNakano/nyutai-discord-bot) です。システムが変わってAPIが使えなくなったため、CSVを取得する方式に作り直しました。
 
 ## 開発の進め方
 
@@ -101,4 +115,4 @@ CSVの取得とDiscord Botは、別々のプロセスで動いています。取
 python -m pytest tests
 ```
 
-ブラウザ操作とDiscordへの接続は置き換えて実行するため、実際のTakeda-LogやDiscordには接続しません。GitHub Actionsで、本番と同じPython 3.9を使い、pushのたびに実行しています。
+ブラウザ操作とDiscordへの接続は、仮の処理に置き換えて実行するため、実際のTakeda-LogやDiscordには接続しません。GitHub Actionsで、本番と同じPython 3.9を使い、pushのたびに実行しています。
