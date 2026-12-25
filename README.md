@@ -8,13 +8,13 @@
 
 表示の見本です。生徒の名前と時刻は架空のものです。
 
-| | |
-|---|---|
-| 目的 | 専用の管理画面を開かずに、講師がふだん使うDiscordで入退室記録を調べられるようにする |
-| 利用 | 2026年7月29日から稼働。2026年12月時点で、塾の講師全員が使い、毎日使われている |
-| 自分の担当 | 必要な機能と方針の決定、サーバーの用意と運用、不具合の切り分け |
-| AIの担当 | 設計、実装、テスト（Claude Code・Codex） |
-| 技術 | Python、discord.py、Playwright、Oracle Cloud、systemd、pytest、GitHub Actions |
+<table>
+<tr><td nowrap><b>目的</b></td><td>専用の管理画面を開かずに、講師がふだん使うDiscordで入退室記録を調べられるようにする</td></tr>
+<tr><td nowrap><b>利用</b></td><td>2026年7月29日から稼働。2026年12月時点で、塾の講師全員が使い、毎日使われている</td></tr>
+<tr><td nowrap><b>自分の担当</b></td><td>必要な機能と方針の決定、サーバーの用意と運用、不具合の切り分け</td></tr>
+<tr><td nowrap><b>AIの担当</b></td><td>設計、実装、テスト（Claude Code・Codex）</td></tr>
+<tr><td nowrap><b>技術</b></td><td>Python、discord.py、Playwright、Oracle Cloud、systemd、pytest、GitHub Actions</td></tr>
+</table>
 
 紹介ページ：[gonakano.com/projects/takeda-log-bot](https://gonakano.com/projects/takeda-log-bot/)
 
@@ -41,18 +41,18 @@
 
 ```mermaid
 flowchart TB
-    subgraph OCI["Oracle Cloud Always Free（Oracle Linux 9）"]
-        timer["systemd timer（10分ごと）"] --> updater["CSV取得（単発実行）"]
-        updater --> browser["Playwrightでブラウザを操作し<br>CSVを取得・検証"]
+    subgraph OCI["Oracle Cloud Always Free"]
+        timer["systemd timer<br>10分ごと"] --> updater["CSV取得<br>単発実行"]
+        updater --> browser["Playwrightで<br>ブラウザを操作<br>CSVを取得し<br>形式を検証"]
         browser --> csv[("最新のCSV")]
-        csv --> bot["Discord Bot（常駐・自動再起動）<br>/log・/status・監視通知"]
+        csv --> bot["Discord Bot<br>/log・/status<br>監視通知"]
     end
     bot --> discord["Discordサーバー"]
 ```
 
 決めた時間帯（9〜23時）に、管理画面のCSV出力機能をPlaywrightで10分ごとに実行します。期間には直近7日を指定します。取得したCSVは、列名や日時の形式を確かめてから差し替えます。
 
-CSVの取得とDiscord Botは、別々のプロセスで動いています。取得に失敗しても、Botは前回取得できた記録で応答を続けます。
+CSVの取得とDiscord Botは、別々のプロセスで動いています。Botは常駐し、止まると自動で再起動します。取得に失敗しても、Botは前回取得できた記録で応答を続けます。
 
 ## 仕組みと技術の選定
 
@@ -96,16 +96,13 @@ CSVの取得とDiscord Botは、別々のプロセスで動いています。取
 
 ## ファイル構成
 
-```text
-.
-├── bot.py                Discord Bot（/log・/status・監視通知）
-├── csv_store.py          CSVの読み込み・検証・直近7日の抽出
-├── takeda_updater.py     管理画面からのCSV取得（Playwright）
-├── .env.example          設定項目の見本（実際の値は含まない）
-├── deploy/oracle-e2/     本番で使っているsystemdの設定
-├── tests/                自動テスト
-└── *.command など        Macで初回設定や再ログインをするためのスクリプト
-```
+- `bot.py`：Discord Bot（/log・/status・監視通知）
+- `csv_store.py`：CSVの読み込み・検証・直近7日の抽出
+- `takeda_updater.py`：管理画面からのCSV取得（Playwright）
+- `.env.example`：設定項目の見本（実際の値は含まない）
+- `deploy/oracle-e2/`：本番で使っているsystemdの設定
+- `tests/`：自動テスト
+- `*.command`など：Macで初回設定や再ログインをするためのスクリプト
 
 `deploy/` のほかのフォルダ、`launchd/`、`diagnostics/` は、開発の途中で使った設定や調査用のスクリプトです。設定項目の説明は `.env.example` にあります。
 
