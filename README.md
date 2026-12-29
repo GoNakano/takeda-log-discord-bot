@@ -39,16 +39,12 @@
 
 ## 仕組み
 
-```mermaid
-flowchart TB
-    subgraph OCI["Oracle Cloud Always Free"]
-        timer["systemd timer<br>10分ごと"] --> updater["CSV取得<br>単発実行"]
-        updater --> browser["Playwrightで<br>ブラウザを操作<br>CSVを取得し<br>形式を検証"]
-        browser --> csv[("最新のCSV")]
-        csv --> bot["Discord Bot<br>/log・/status<br>監視通知"]
-    end
-    bot --> discord["Discordサーバー"]
-```
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/how-it-works-mobile.webp">
+  <img src="docs/how-it-works.webp" alt="仕組みの図。Oracle Cloudのサーバーが、9〜23時に10分ごとに塾の管理画面からCSVを取り出す。形式を確かめ、正しければ記録を更新し、違えば捨てて前の記録を使い続ける。Botはその記録を読み、講師がDiscordで/logと打つと答える。更新が60分以上止まると管理者に知らせる" width="100%">
+</picture>
+
+画面の中の名前と時刻は架空のものです。
 
 決めた時間帯（9〜23時）に、管理画面のCSV出力機能をPlaywrightで10分ごとに実行します。期間には直近7日を指定します。取得したCSVは、列名や日時の形式を確かめてから差し替えます。
 
